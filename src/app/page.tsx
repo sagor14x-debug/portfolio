@@ -1,5 +1,6 @@
 "use client";
 
+import { useState, MouseEvent } from "react";
 import Image from "next/image";
 import { motion } from "framer-motion";
 import {
@@ -15,6 +16,8 @@ import {
   Layers3,
   Terminal,
   Sparkles,
+  Menu,
+  X,
 } from "lucide-react";
 
 const CODEFORCES_URL = "https://codeforces.com/profile/barmons793";
@@ -110,10 +113,38 @@ const navLinks = [
 ];
 
 function Navbar() {
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  const handleNavClick = (
+    e: MouseEvent<HTMLAnchorElement>,
+    href: string
+  ) => {
+    e.preventDefault();
+    setMenuOpen(false);
+
+    const targetId = href.replace("#", "");
+    const targetElement = document.getElementById(targetId);
+
+    if (targetElement) {
+      const headerOffset = 72; // Fixed navbar height
+      const elementPosition = targetElement.getBoundingClientRect().top;
+      const offsetPosition =
+        elementPosition + window.pageYOffset - headerOffset;
+
+      window.scrollTo({
+        top: Math.max(offsetPosition, 0),
+        behavior: "smooth",
+      });
+
+      // Keep URL hash synced
+      window.history.replaceState(null, "", href);
+    }
+  };
+
   return (
     <header
-      className="fixed top-0 z-50 w-full border-b
-      border-[var(--border)] bg-[var(--background)]/85
+      className="fixed left-0 right-0 top-0 z-50 w-full border-b
+      border-[var(--border)] bg-[var(--background)]/95
       backdrop-blur-xl"
     >
       <nav
@@ -122,16 +153,19 @@ function Navbar() {
       >
         <a
           href="#home"
+          onClick={(e) => handleNavClick(e, "#home")}
           className="shrink-0 text-lg font-black tracking-tighter sm:text-xl"
         >
           SAGOR<span className="text-indigo-500">.</span>
         </a>
 
+        {/* Desktop Nav Links */}
         <div className="hidden items-center gap-7 md:flex lg:gap-8">
           {navLinks.map((link) => (
             <a
               key={link.name}
               href={link.href}
+              onClick={(e) => handleNavClick(e, link.href)}
               className="text-sm font-medium text-[var(--muted)]
                 transition hover:text-indigo-500"
             >
@@ -140,28 +174,68 @@ function Navbar() {
           ))}
         </div>
 
-        <a
-          href={CV_URL}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex shrink-0 items-center gap-1.5
-            rounded-lg border border-[var(--border)] px-3 py-1.5
-            text-xs font-semibold transition hover:border-indigo-500
-            hover:text-indigo-500 sm:text-sm"
-        >
-          <FileText size={15} /> View CV
-        </a>
+        {/* Right Actions: CV + Mobile Hamburger */}
+        <div className="flex items-center gap-2 sm:gap-3">
+          <a
+            href={CV_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex shrink-0 items-center gap-1.5
+              rounded-lg border border-[var(--border)] px-3 py-1.5
+              text-xs font-semibold transition hover:border-indigo-500
+              hover:text-indigo-500 sm:text-sm"
+          >
+            <FileText size={15} />
+            <span>View CV</span>
+          </a>
+
+          <button
+            type="button"
+            onClick={() => setMenuOpen((prev) => !prev)}
+            aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"}
+            aria-expanded={menuOpen}
+            className="relative z-50 inline-flex h-9 w-9 items-center justify-center
+              rounded-lg border border-[var(--border)] text-[var(--muted)]
+              transition hover:border-indigo-500 hover:text-indigo-500 md:hidden"
+          >
+            {menuOpen ? <X size={20} /> : <Menu size={20} />}
+          </button>
+        </div>
       </nav>
+
+      {/* Mobile Dropdown Menu - Instant, reliable tap targets */}
+      {menuOpen && (
+        <div
+          className="relative z-50 border-t border-[var(--border)]
+          bg-[var(--background)] shadow-xl md:hidden"
+        >
+          <div className={`${CONTAINER_CLASS} flex flex-col gap-1 py-4`}>
+            {navLinks.map((link) => (
+              <a
+                key={link.name}
+                href={link.href}
+                onClick={(e) => handleNavClick(e, link.href)}
+                className="block w-full cursor-pointer rounded-xl px-4 py-3
+                  text-left text-base font-medium text-[var(--muted)]
+                  transition active:bg-indigo-500/20
+                  hover:bg-indigo-500/10 hover:text-indigo-500"
+              >
+                {link.name}
+              </a>
+            ))}
+          </div>
+        </div>
+      )}
     </header>
   );
 }
 
 function SectionHeading({ label, title }: { label: string; title: string }) {
   return (
-    <div className="mb-10 sm:mb-12">
+    <div className="mb-8 sm:mb-12">
       <p
-        className="mb-2.5 text-xs font-bold uppercase
-        tracking-[0.25em] text-indigo-500 sm:text-sm"
+        className="mb-2 text-xs font-bold uppercase
+        tracking-[0.25em] text-indigo-500 sm:mb-2.5 sm:text-sm"
       >
         {label}
       </p>
@@ -181,9 +255,9 @@ function Hero() {
     >
       <div
         className="pointer-events-none absolute left-1/2
-        top-1/2 -z-10 h-[320px] w-[320px]
+        top-1/2 -z-10 h-[280px] w-[280px]
         -translate-x-1/2 -translate-y-1/2 rounded-full
-        bg-indigo-600/10 blur-[120px] sm:h-[500px] sm:w-[500px]"
+        bg-indigo-600/10 blur-[110px] sm:h-[500px] sm:w-[500px]"
       />
 
       <div
@@ -194,15 +268,17 @@ function Hero() {
           initial={{ opacity: 0, y: 35 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8 }}
-          className="min-w-0"
+          className="min-w-0 text-center lg:text-left"
         >
           <div
-            className="mb-6 inline-flex items-center gap-2
+            className="mb-6 inline-flex max-w-full items-center gap-2
             rounded-full border border-[var(--border)]
-            px-4 py-2 text-xs text-[var(--muted)] sm:mb-7 sm:text-sm"
+            px-3.5 py-2 text-[11px] text-[var(--muted)] sm:mb-7 sm:px-4 sm:text-sm"
           >
-            <span className="h-2 w-2 animate-pulse rounded-full bg-green-500" />
-            Junior Frontend Developer, Problem Solver & CSE Student
+            <span className="h-2 w-2 shrink-0 animate-pulse rounded-full bg-green-500" />
+            <span className="truncate sm:whitespace-normal">
+              Junior Frontend Developer, Problem Solver & CSE Student
+            </span>
           </div>
 
           <h1
@@ -220,14 +296,14 @@ function Hero() {
           </h2>
 
           <p
-            className="mt-4 max-w-xl text-sm leading-7
-            text-[var(--muted)] sm:mt-5 sm:text-base sm:leading-8"
+            className="mx-auto mt-4 max-w-xl text-sm leading-7
+            text-[var(--muted)] sm:mt-5 sm:text-base sm:leading-8 lg:mx-0"
           >
             CSE student developing responsive web applications with Next.js,
             React, TypeScript and solving problems.
           </p>
 
-          <div className="mt-8 flex flex-wrap gap-3 sm:mt-9 sm:gap-4">
+          <div className="mt-8 flex flex-wrap justify-center gap-3 sm:mt-9 sm:gap-4 lg:justify-start">
             <a
               href="#projects"
               className="inline-flex items-center gap-2
@@ -262,7 +338,7 @@ function Hero() {
             </a>
           </div>
 
-          <div className="mt-8 flex flex-wrap items-center gap-3.5 sm:mt-10 sm:gap-4">
+          <div className="mt-8 flex flex-wrap items-center justify-center gap-3.5 sm:mt-10 sm:gap-4 lg:justify-start">
             <a
               href="https://github.com/sagor14x-debug"
               target="_blank"
@@ -321,16 +397,16 @@ function Hero() {
           initial={{ opacity: 0, scale: 0.85 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 1 }}
-          className="scene relative mx-auto flex h-[320px]
-            w-full max-w-[360px] items-center justify-center
-            sm:h-[460px] sm:max-w-[480px] lg:h-[500px]"
+          className="scene relative mx-auto flex h-[300px]
+            w-full max-w-[320px] items-center justify-center
+            sm:h-[440px] sm:max-w-[460px] lg:h-[500px] lg:max-w-[480px]"
         >
           <div className="orbit orbit-one" />
           <div className="orbit orbit-two" />
           <div className="orbit orbit-three" />
 
           <div
-            className="hero-core relative z-10 flex h-48 w-48
+            className="hero-core relative z-10 flex h-44 w-44
               overflow-hidden rounded-full border-2 border-indigo-500/50
               bg-slate-950 shadow-2xl ring-4 ring-indigo-500/20
               sm:h-64 sm:w-64"
@@ -339,7 +415,7 @@ function Hero() {
               src="/images/profile.jpeg"
               alt="Sagor Barmon"
               fill
-              sizes="(max-width: 640px) 192px, 256px"
+              sizes="(max-width: 640px) 176px, 256px"
               className="scale-125 object-cover object-[50%_30%]"
               priority
             />
@@ -394,7 +470,7 @@ function About() {
   return (
     <section
       id="about"
-      className={`${CONTAINER_CLASS} scroll-mt-20 py-16 sm:py-20 lg:py-24`}
+      className={`${CONTAINER_CLASS} scroll-mt-20 py-14 sm:py-20 lg:py-24`}
     >
       <SectionHeading label="Introduction" title="About Me." />
 
@@ -429,7 +505,7 @@ function About() {
         <div className="grid gap-4 sm:gap-5">
           <div
             className="rounded-3xl border border-[var(--border)]
-            bg-[var(--card)] p-6 sm:p-7"
+            bg-[var(--card)] p-5 sm:p-7"
           >
             <GraduationCap className="mb-3.5 text-indigo-500" size={28} />
             <h3 className="text-lg font-bold">Education</h3>
@@ -443,7 +519,7 @@ function About() {
 
           <div
             className="rounded-3xl border border-[var(--border)]
-            bg-[var(--card)] p-6 sm:p-7"
+            bg-[var(--card)] p-5 sm:p-7"
           >
             <MapPin className="mb-3.5 text-indigo-500" size={28} />
             <h3 className="text-lg font-bold">Location</h3>
@@ -454,7 +530,7 @@ function About() {
 
           <div
             className="rounded-3xl border border-[var(--border)]
-            bg-[var(--card)] p-6 sm:p-7"
+            bg-[var(--card)] p-5 sm:p-7"
           >
             <Code2 className="mb-3.5 text-indigo-500" size={28} />
             <h3 className="text-lg font-bold">Main Focus</h3>
@@ -472,7 +548,7 @@ function Skills() {
   return (
     <section
       id="skills"
-      className={`${CONTAINER_CLASS} scroll-mt-20 py-16 sm:py-20 lg:py-24`}
+      className={`${CONTAINER_CLASS} scroll-mt-20 py-14 sm:py-20 lg:py-24`}
     >
       <SectionHeading label="My Expertise" title="Tech Stack." />
 
@@ -482,7 +558,7 @@ function Skills() {
       </p>
 
       <div
-        className="grid grid-cols-2 gap-3.5
+        className="grid grid-cols-2 gap-3
         sm:grid-cols-3 sm:gap-4 lg:grid-cols-4"
       >
         {skills.map((skill, index) => (
@@ -491,20 +567,20 @@ function Skills() {
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.15 }}
-            transition={{ delay: index * 0.05 }}
+            transition={{ delay: index * 0.04 }}
             className="group rounded-2xl border
               border-[var(--border)] bg-[var(--card)]
-              p-5 transition duration-300
+              p-4 transition duration-300
               hover:-translate-y-2 hover:border-indigo-500 sm:p-6"
           >
             <Code2
-              className="mb-4 text-indigo-500
+              className="mb-3 text-indigo-500
               transition group-hover:scale-110 sm:mb-5"
-              size={26}
+              size={24}
             />
 
             <h3 className="text-sm font-bold sm:text-base">{skill.name}</h3>
-            <p className="mt-1.5 text-xs text-[var(--muted)]">{skill.level}</p>
+            <p className="mt-1 text-xs text-[var(--muted)] sm:mt-1.5">{skill.level}</p>
           </motion.div>
         ))}
       </div>
@@ -516,11 +592,11 @@ function Projects() {
   return (
     <section
       id="projects"
-      className={`${CONTAINER_CLASS} scroll-mt-20 py-16 sm:py-20 lg:py-24`}
+      className={`${CONTAINER_CLASS} scroll-mt-20 py-14 sm:py-20 lg:py-24`}
     >
       <SectionHeading label="My Work" title="Featured Projects." />
 
-      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3 lg:gap-7">
+      <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3 lg:gap-7">
         {projects.map((project, index) => {
           const targetUrl = project.liveLink || project.github;
 
@@ -548,23 +624,23 @@ function Projects() {
                   group-hover:scale-125 group-hover:rotate-6"
                 >
                   {project.number === "01" ? (
-                    <Layers3 size={70} />
+                    <Layers3 size={64} />
                   ) : (
-                    <Code2 size={70} />
+                    <Code2 size={64} />
                   )}
                 </div>
                 <span
-                  className="absolute right-6 top-5
+                  className="absolute right-5 top-4
                   text-sm font-bold text-white/60 sm:right-7 sm:top-6"
                 >
                   {project.number}
                 </span>
               </div>
 
-              <div className="flex flex-1 flex-col p-6 sm:p-7">
+              <div className="flex flex-1 flex-col p-5 sm:p-7">
                 <p
-                  className="mb-2.5 text-xs font-bold uppercase
-                  tracking-widest text-indigo-500"
+                  className="mb-2 text-xs font-bold uppercase
+                  tracking-widest text-indigo-500 sm:mb-2.5"
                 >
                   {project.category}
                 </p>
@@ -582,8 +658,8 @@ function Projects() {
                     <span
                       key={tech}
                       className="rounded-lg bg-indigo-500/10
-                        px-3 py-1.5 text-xs font-semibold
-                        text-indigo-500"
+                        px-3 py-1 text-xs font-semibold
+                        text-indigo-500 sm:py-1.5"
                     >
                       {tech}
                     </span>
@@ -609,9 +685,9 @@ function Projects() {
           href="https://github.com/sagor14x-debug?tab=repositories"
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-2.5 rounded-xl
+          className="inline-flex w-full items-center justify-center gap-2.5 rounded-xl
             border border-[var(--border)] px-5 py-3.5
-            text-sm font-semibold transition hover:border-indigo-500 sm:px-6 sm:py-4 sm:text-base"
+            text-sm font-semibold transition hover:border-indigo-500 sm:w-auto sm:px-6 sm:py-4 sm:text-base"
         >
           <Code2 size={20} />
           Explore All GitHub Projects
@@ -626,10 +702,10 @@ function Contact() {
   return (
     <section
       id="contact"
-      className={`${CONTAINER_CLASS} scroll-mt-20 py-16 sm:py-20 lg:py-24`}
+      className={`${CONTAINER_CLASS} scroll-mt-20 py-14 sm:py-20 lg:py-24`}
     >
       <div
-        className="relative overflow-hidden rounded-[28px]
+        className="relative overflow-hidden rounded-[24px]
         border border-indigo-500/30 bg-indigo-600/10 px-5 py-10
         text-center sm:rounded-[32px] sm:p-16"
       >
@@ -651,7 +727,7 @@ function Contact() {
         </h2>
 
         <p
-          className="relative mx-auto mt-5 max-w-xl text-sm
+          className="relative mx-auto mt-4 max-w-xl text-sm
           leading-7 text-[var(--muted)] sm:mt-6 sm:text-base sm:leading-8"
         >
           I&apos;m interested in connecting with developers, learning from new
@@ -675,9 +751,9 @@ function Contact() {
           </a>
 
           <div
-            className="inline-flex items-center gap-2
+            className="inline-flex w-full items-center justify-center gap-2
               rounded-xl border border-[var(--border)]
-              bg-[var(--background)]/70 px-4 py-2"
+              bg-[var(--background)]/70 px-4 py-2 sm:w-auto"
           >
             <a
               href="tel:+8801585957585"
@@ -707,18 +783,18 @@ function Contact() {
 
         <div
           className="relative mt-6 flex flex-wrap
-          justify-center gap-3 sm:mt-7 sm:gap-4"
+          justify-center gap-2.5 sm:mt-7 sm:gap-4"
         >
           <a
             href={CV_URL}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-2
-              rounded-xl bg-indigo-600 px-5 py-3.5
+              rounded-xl bg-indigo-600 px-4 py-3
               text-sm font-semibold text-white transition
               hover:bg-indigo-500 sm:px-6 sm:py-4 sm:text-base"
           >
-            <FileText size={19} /> View CV
+            <FileText size={18} /> View CV
           </a>
 
           <a
@@ -727,11 +803,11 @@ function Contact() {
             rel="noopener noreferrer"
             className="inline-flex items-center gap-2
               rounded-xl border border-[var(--border)]
-              bg-[var(--background)]/60 px-5 py-3.5
+              bg-[var(--background)]/60 px-4 py-3
               text-sm font-semibold transition
               hover:border-indigo-500 sm:px-6 sm:py-4 sm:text-base"
           >
-            <Code2 size={19} /> GitHub
+            <Code2 size={18} /> GitHub
           </a>
 
           <a
@@ -740,11 +816,11 @@ function Contact() {
             rel="noopener noreferrer"
             className="inline-flex items-center gap-2
               rounded-xl border border-[var(--border)]
-              bg-[var(--background)]/60 px-5 py-3.5
+              bg-[var(--background)]/60 px-4 py-3
               text-sm font-semibold transition
               hover:border-indigo-500 sm:px-6 sm:py-4 sm:text-base"
           >
-            <LinkedInIcon size={19} /> LinkedIn
+            <LinkedInIcon size={18} /> LinkedIn
           </a>
 
           <a
@@ -753,7 +829,7 @@ function Contact() {
             rel="noopener noreferrer"
             className="inline-flex items-center gap-2
               rounded-xl border border-[var(--border)]
-              bg-[var(--background)]/60 px-5 py-3.5
+              bg-[var(--background)]/60 px-4 py-3
               text-sm font-semibold transition
               hover:border-indigo-500 sm:px-6 sm:py-4 sm:text-base"
           >
@@ -766,7 +842,7 @@ function Contact() {
             rel="noopener noreferrer"
             className="inline-flex items-center gap-2
               rounded-xl border border-[var(--border)]
-              bg-[var(--background)]/60 px-5 py-3.5
+              bg-[var(--background)]/60 px-4 py-3
               text-sm font-semibold transition
               hover:border-indigo-500 sm:px-6 sm:py-4 sm:text-base"
           >
